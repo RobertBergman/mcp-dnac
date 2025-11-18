@@ -1,0 +1,8 @@
+{
+  "base_url": "https://dnac.example.com",
+  "username": "admin",
+  "password": "your-password-here",
+  "version": "2.3.7.6",
+  "verify": true,
+  "max_results": 100
+}

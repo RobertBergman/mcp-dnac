@@ -1,0 +1,3 @@
+# Core dependencies
+dnacentersdk>=2.7.0
+mcp>=0.9.0
