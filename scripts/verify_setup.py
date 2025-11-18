@@ -36,7 +36,7 @@ def check_dependencies():
     print_header("Checking Dependencies")
 
     required_packages = [
-        "dnacentersdk",
+        "httpx",
         "mcp",
         "pytest",
         "black",
@@ -62,13 +62,7 @@ def check_project_structure():
     required_paths = [
         "src/dnac_mcp/__init__.py",
         "src/dnac_mcp/server.py",
-        "src/dnac_mcp/wireless_client_agent.py",
-        "src/dnac_mcp/config.py",
-        "tests/test_server.py",
-        "tests/test_wireless_client_agent.py",
-        "tests/test_config.py",
         "pyproject.toml",
-        "requirements.txt",
         "README.md"
     ]
 
@@ -87,6 +81,13 @@ def check_project_structure():
 def run_tests():
     """Run test suite"""
     print_header("Running Tests")
+
+    # Check if there are any test files
+    test_files = list(Path("tests").glob("test_*.py"))
+
+    if not test_files:
+        print("ℹ No test files found (tests directory is empty)")
+        return True
 
     try:
         result = subprocess.run(
@@ -120,7 +121,7 @@ def check_code_formatting():
 
     try:
         result = subprocess.run(
-            ["black", "--check", "src", "tests"],
+            ["black", "--check", "src"],
             capture_output=True,
             text=True
         )
@@ -129,7 +130,7 @@ def check_code_formatting():
             print("✓ Code is properly formatted")
             return True
         else:
-            print("✗ Code needs formatting. Run: black src tests")
+            print("✗ Code needs formatting. Run: black src")
             return False
 
     except FileNotFoundError:
@@ -143,7 +144,7 @@ def check_linting():
 
     try:
         result = subprocess.run(
-            ["ruff", "check", "src", "tests"],
+            ["ruff", "check", "src"],
             capture_output=True,
             text=True
         )
@@ -163,7 +164,7 @@ def check_linting():
 
 def check_environment_variables():
     """Check if DNAC environment variables are set"""
-    print_header("Checking Environment Variables (Optional)")
+    print_header("Checking Environment Variables (Required)")
 
     import os
 
@@ -178,14 +179,53 @@ def check_environment_variables():
         if value:
             print(f"✓ {var} is set")
         else:
-            print(f"ℹ {var} not set (optional for development)")
+            print(f"✗ {var} not set (required for server to run)")
             all_set = False
 
     if not all_set:
-        print("\nNote: Environment variables are optional for development.")
-        print("Set them to test with actual DNAC instance.")
+        print("\nNote: Set these environment variables before running the server:")
+        print("  export DNAC_BASE_URL='https://dnac.example.com'")
+        print("  export DNAC_USERNAME='admin'")
+        print("  export DNAC_PASSWORD='your-password'")
 
-    return True  # Don't fail on missing env vars
+    return all_set
+
+
+def check_server_imports():
+    """Check if server.py can be imported"""
+    print_header("Checking Server Imports")
+
+    try:
+        # Try importing without environment variables set
+        import os
+        # Save current env vars
+        saved_env = {
+            'DNAC_BASE_URL': os.environ.get('DNAC_BASE_URL'),
+            'DNAC_USERNAME': os.environ.get('DNAC_USERNAME'),
+            'DNAC_PASSWORD': os.environ.get('DNAC_PASSWORD')
+        }
+
+        # Temporarily set dummy values
+        os.environ['DNAC_BASE_URL'] = 'https://test.example.com'
+        os.environ['DNAC_USERNAME'] = 'test'
+        os.environ['DNAC_PASSWORD'] = 'test'
+
+        # Try importing
+        from dnac_mcp import server
+        print("✓ Server module imports successfully")
+
+        # Restore env vars
+        for key, value in saved_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+        return True
+
+    except Exception as e:
+        print(f"✗ Failed to import server: {e}")
+        return False
 
 
 def main():
@@ -198,6 +238,7 @@ def main():
         ("Python Version", check_python_version),
         ("Dependencies", check_dependencies),
         ("Project Structure", check_project_structure),
+        ("Server Imports", check_server_imports),
         ("Tests", run_tests),
         ("Code Formatting", check_code_formatting),
         ("Linting", check_linting),

@@ -1,23 +1,18 @@
 """
 Cisco Catalyst Center (DNAC) MCP Server
 
-MCP server providing wireless client management tools for Cisco Catalyst Center (DNA Center).
+MCP server providing comprehensive wireless infrastructure management tools for Cisco Catalyst Center (DNA Center).
+
+Includes tools for:
+- Client monitoring and filtering
+- Site hierarchy management
+- Access Point inventory
+- Issue tracking and troubleshooting
+- Health monitoring
+- Application performance
+- Compliance checking
 """
-from .wireless_client_agent import (
-    WirelessClientAgent,
-    query_wireless_clients,
-    get_client_health
-)
-from .config import load_config, get_default_credentials
-from .server import server
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
-__all__ = [
-    "WirelessClientAgent",
-    "query_wireless_clients",
-    "get_client_health",
-    "load_config",
-    "get_default_credentials",
-    "server"
-]
+__all__ = ["__version__"]
